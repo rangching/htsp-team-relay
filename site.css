@@ -1,0 +1,138 @@
+/* 本站專用樣式：互動關係圖、單元指示牌、交接卡、列印 */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.brand::before{content:"";width:28px;height:18px;flex:none;border:3px solid var(--mint);border-radius:9px;box-sizing:border-box;background:linear-gradient(var(--orange),var(--orange)) 50% 50%/12px 5px no-repeat}
+.sec-head h2{border-bottom:0;padding:0}
+.hero .actions{margin-bottom:20px}
+.notes .card h3{color:var(--text)}
+.badge{font-size:13px;padding:1px 10px;border-radius:99px;border:1px solid var(--axis);color:var(--dim);background:var(--surface);white-space:nowrap}
+.fbox{border-left-color:var(--mint)}
+.term .m:empty{display:none}
+.lab-stage{background:var(--surface2)}
+.lab-stage iframe{background:var(--bg)}
+.lab-stage .lab-open{display:none}
+.opt .mk{font-weight:700;margin-left:.6em} .opt.right .mk{color:var(--ok)} .opt.wrong .mk{color:var(--warn)}
+@media (max-width:900px){.lab-stage [data-lab]{display:none}.lab-stage .lab-open{display:inline-flex;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap}}
+
+/* 首頁互動關係圖 */
+.map{display:grid;grid-template-areas:"stage side" "stage bar";grid-template-rows:1fr auto;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.map-stage{position:relative;height:440px;margin:18px;user-select:none}
+.map-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.map-svg path{fill:none;stroke:var(--axis);stroke-width:2;opacity:.55;stroke-linecap:round;stroke-linejoin:round}
+.map-svg .copy .ln{stroke-dasharray:3 7}
+.map-svg .pl{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+.map-svg text{font-size:14px;fill:var(--dim)} .map-svg .pn{font-weight:800}
+.map-svg .on path{stroke:var(--c);stroke-width:5;opacity:1}
+.map-svg .on .pl{stroke:var(--c);stroke-width:2} .map-svg .on text{fill:var(--c);font-weight:700}
+.node{position:absolute;left:0;top:0;width:142px;height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:inherit;font-size:17px;color:var(--c);background:var(--surface);border:2px solid var(--c);border-radius:10px;cursor:pointer;padding:0;touch-action:manipulation}
+.node:hover{background:var(--surface2)}
+.node.on{background:var(--c);color:#fff}
+.ic{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.baton{position:absolute;left:0;top:0;width:26px;height:12px;border-radius:6px;background:var(--orange);border:2px solid var(--ink);pointer-events:none;box-sizing:border-box}
+.map-stage{grid-area:stage} .map-side{grid-area:side;background:var(--surface2);padding:18px 20px 12px;min-height:392px;box-sizing:border-box}
+.map-side h2{font-size:24px} .map-side p{margin:4px 0} .map-side .mq{font-weight:700}
+.map-side h3{font-size:16px;margin:12px 0 4px}
+.hl{list-style:none;margin:0;padding:0}
+.hl li{display:flex;gap:10px;padding:5px 0;line-height:1.5}
+.hl li>span:last-child{display:flex;flex-direction:column} .hl b{font-weight:500}
+.hn{flex:none;width:26px;height:26px;border-radius:50%;background:var(--c);color:#fff;font-weight:800;font-size:14px;display:grid;place-items:center;margin-top:1px}
+.map-bar{grid-area:bar;display:flex;gap:12px;align-items:center;background:var(--surface2);border-top:1px solid var(--line);padding:12px 20px}
+.map-bar .sm{display:none} .map-hint{position:absolute;left:0;top:0;margin:0;font-weight:700;line-height:1.6}
+.map-bar .btn{flex:none;min-height:44px}
+.hero h1,.uhead h1{text-wrap:balance}
+
+/* 單元指示牌 */
+.floor{display:grid;grid-template-columns:250px 1fr;gap:24px;padding:6px 0 22px}
+.floor-head h3{font-size:20px;margin-top:14px}
+.floor-head p{margin:6px 0 0;color:var(--dim)}
+.floor-list{position:relative;padding:4px 0}
+.floor-list::before{content:"";position:absolute;left:25px;top:0;bottom:0;width:8px;background:var(--line-c)}
+.sign{position:relative;display:grid;grid-template-columns:58px 1fr 130px;gap:16px;align-items:center;padding:10px 12px 10px 0;color:var(--text);text-decoration:none!important;border-radius:8px}
+.sign+.sign{margin-top:4px}
+.sign:hover{background:var(--surface)}
+.sign:hover .sign-t{text-decoration:underline}
+.sign-no{width:58px;height:58px;border-radius:8px;background:var(--c,var(--ink));color:#fff;display:grid;place-items:center;font-size:28px;border:4px solid var(--bg)}
+.sign-main{display:flex;flex-direction:column;gap:2px}
+.sign-t{font-size:18px}
+.sign-side{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:14px}
+.sign-side .pbar{width:100%;margin:0}
+.rdot{background:var(--ink);color:#fff;border-color:var(--ink);font-size:13px}
+.rdot.done{color:#fff;border-color:var(--ink)}
+.labcard .k{color:var(--accent);font-size:14px}
+.how{margin:0;padding-left:22px;max-width:46em}
+.how li{margin:6px 0}
+
+/* 筆記內的表格與圖 */
+.notes table.nt{width:100%;border-collapse:collapse;margin:10px 0}
+.nt th,.nt td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:8px 10px 8px 0}
+.nt th{font-weight:700;color:var(--dim)}
+.nt-x{overflow-x:auto}
+.notes figure{margin:14px 0}
+.notes figure svg{width:100%;height:auto;display:block}
+.notes figcaption{color:var(--dim);font-size:14px;margin-top:6px}
+.src{color:var(--dim);font-size:14px}
+.tbc{color:var(--off);font-weight:700}
+.notes figure svg.fig-m{display:none}
+code{font-family:var(--f-code);font-size:.92em}
+
+/* 職務色：單元標題 */
+.uhead.role h1{color:var(--c);display:flex;align-items:center;gap:12px} .uhead.role .ic{width:44px;height:44px}
+.sign-no .ic{width:32px;height:32px}
+.cardlink{display:flex;gap:18px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 20px;color:var(--text);text-decoration:none!important}
+.cardlink:hover{border-color:var(--accent)} .cardlink b{display:block;font-size:18px;color:var(--x)}
+.mini{flex:none;width:52px;height:64px;background:#fff;border:2px solid var(--ink);border-radius:5px;position:relative;padding:16px 8px 0;box-sizing:border-box}
+.mini::before{content:"";position:absolute;left:14px;top:-6px;width:20px;height:11px;border-radius:3px;background:var(--mint);border:2px solid var(--ink);box-sizing:border-box}
+.mini i{display:block;height:3px;background:var(--line);margin-bottom:7px} .mini i:first-child{background:var(--orange)}
+
+/* 交接卡 */
+.cardpage{max-width:860px;margin:0 auto;padding:8px 0 28px} .cardpage h1{font-size:28px} .lead2{margin:6px 0 14px}
+.clip{position:relative;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:34px 22px 16px;margin:26px 0 16px}
+.clip::before{content:"";position:absolute;left:50%;top:-16px;width:132px;height:30px;margin-left:-66px;border-radius:6px;background:var(--mint);border:2px solid var(--ink);box-sizing:border-box}
+.clip-in{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}
+.cf{display:flex;flex-direction:column;gap:4px;min-width:0} .cf.wide,.cf[data-first]{grid-column:1/-1}
+.cf label{font-weight:700}
+.cf input,.cf select,.cf textarea{width:100%;min-height:44px;box-sizing:border-box;margin:0;background:#fff;border:1px solid var(--axis);border-radius:6px;color:var(--text);padding:8px 10px;font:inherit}
+.cf textarea{min-height:72px;line-height:1.6;resize:vertical}
+.cf ::placeholder{color:#5F7A83;opacity:1}
+.cf [aria-invalid]{border:2px solid var(--warn);background:#FDF1EF}
+.ce{margin:0;color:var(--warn)}
+.cardsay{margin:16px 0 0;padding:10px 14px;background:var(--surface2);border-radius:6px} .cardsay.ok{background:#E3F4EF;font-weight:700} .cardsay.bad{background:#FDF1EF;color:var(--warn)}
+.cbar{display:flex;gap:10px;flex-wrap:wrap}
+
+#printArea{display:none}
+
+@media (max-width:860px){
+  .floor{grid-template-columns:1fr;gap:6px}
+}
+@media (min-width:861px) and (max-width:940px){.map-hint{max-width:calc(50% - 84px)}}
+@media (max-width:860px){.map{grid-template:"bar" auto "stage" auto "side" auto/minmax(0,1fr)}.map-side{min-height:0}.map-bar{border-top:0;border-bottom:1px solid var(--line);padding:10px 14px}.map-bar .lg,.map-hint{display:none}.map-bar .sm{display:block;line-height:1.5;min-height:3em}}
+@media (max-width:640px){
+  .map-bar .sm{font-size:14px;min-height:6em;display:flex!important;align-items:center}
+  .map-stage{height:340px;margin:12px 10px} .node{width:106px;height:74px;gap:2px;font-size:16px} .ic{width:30px;height:30px} .map-side{padding:14px 14px}
+  .clip{padding:30px 14px 14px} .clip-in{grid-template-columns:1fr} .cbar .btn{flex:1 1 40%;justify-content:center}
+  .uhead.role .ic{width:36px;height:36px}
+  .nt thead{display:none} .nt,.nt tbody,.nt tr,.nt td{display:block} .nt tr{border-bottom:1px solid var(--line);padding:8px 0} .notes .nt td{border:0;padding:2px 0} .nt td[data-l]:not([data-l=""])::before{content:attr(data-l) "：";color:var(--dim)} .nt td:first-child{font-weight:700}
+  .sign{grid-template-columns:58px 1fr;gap:4px 14px}
+  .sign-side{grid-column:2;flex-direction:row;align-items:center;flex-wrap:wrap}
+  .sign-side .pbar{display:none}
+  .notes figure svg.fig-d{display:none} .notes figure svg.fig-m{display:block}
+  .refs li a{display:inline-block;padding:11px 0;min-height:44px;box-sizing:border-box}
+}
+@media (max-width:380px){header.top .wrap{padding:0 8px}}
+@media (pointer:coarse){.sign{min-height:44px}.sec-head a,.crumb a,.rmain a,table.gl td:first-child a,.map-side p a{min-height:44px;display:inline-flex;align-items:center}}
+
+.nb{display:inline-block}
+.unofficial{margin:-6px 0 14px;color:var(--dim);font-size:15px}
+@media print{
+  @page{margin:14mm}
+  body{background:#fff}
+  header.top,.ufoot,.tabs,footer p:not(:first-child),footer details{display:none!important}
+  body:has(#printArea:not(:empty)) footer{display:none!important}
+  body:has(#printArea:not(:empty)) main{display:none!important}
+  #printArea{display:block;color:#000;font-size:11pt;line-height:1.5}
+  #printArea h1{font-size:18pt} 
+  #printArea table{width:100%;border-collapse:collapse;margin:8pt 0}
+  #printArea th,#printArea td{border:1px solid #666;padding:4pt 6pt;text-align:left;vertical-align:top;white-space:pre-wrap}
+  #printArea table{table-layout:fixed} #printArea td{overflow-wrap:anywhere} #printArea th{width:30%} #printArea tr{height:13mm}
+  #printArea section,#printArea tr{break-inside:avoid}
+  #printArea .sig{margin-top:24pt} #printArea .pfoot{font-size:9pt;color:#444;margin-top:14pt}
+}

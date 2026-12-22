@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>接力模擬器</title>
+<style>
+:root{--bg:#F4F9F9;--ink:#12343B;--dim:#4A6670;--line:#C9DAD9;--mint:#2FB5A0;--teal:#0B7A6B;--drop:#C0392B;--baton:#F2994A;--soft:#E7F1F0}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1180px;margin:0 auto;padding:14px 18px 28px}h1{font-size:22px;margin:0}h2{font-size:18px;margin:0 0 6px}p{margin:4px 0}.dim{color:var(--dim)}a{color:var(--teal)}
+button{font:inherit;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid #7E9AA0;background:#fff;color:var(--ink);cursor:pointer}button:hover{background:var(--soft)}
+button.go{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}button.go:hover{background:#096456}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.grid{display:grid;grid-template-columns:320px minmax(0,1fr);gap:18px;align-items:start;margin-top:12px}
+.ctl{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+fieldset{border:0;margin:0 0 12px;padding:0}legend{font-weight:700;padding:0}
+.ck{display:flex;gap:10px;min-height:48px;align-items:center;cursor:pointer;border-bottom:1px solid var(--line)}.ck input{width:22px;height:22px;accent-color:var(--drop);flex:none;margin:0}.ck span{flex:1}.ck small{display:block;font-size:14px;color:var(--dim);line-height:1.4}
+.sl{display:block;margin:10px 0 0}.sl b{float:right}input[type=range]{width:100%;min-height:44px;accent-color:var(--teal);margin:0;display:block}
+.pre{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.pre button{flex:1 1 130px}.pre [aria-pressed=true]{background:var(--ink);color:#fff;font-weight:700}
+.stage{position:relative;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+svg{display:block;width:100%;height:auto}svg text{font-size:17px;font-weight:700}
+.mid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;width:46%}.mid b{display:block;font-size:58px;line-height:1.1}.mid span{display:block}.mid button{margin-top:8px}
+.say{background:var(--soft);border-radius:8px;padding:10px 14px;margin:10px 0;min-height:3.9em}.say.bad{background:#FDF1EF}
+.cmp{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;margin:4px 0 10px}.bar{display:flex;height:22px;background:var(--soft);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%}
+.w{background:var(--mint)}.h{background:var(--ink)}.r{background:var(--drop)}.key{display:flex;gap:6px 16px;flex-wrap:wrap}.key span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px;background:var(--k)}
+details{background:#fff;border:1px solid var(--line);border-radius:10px;padding:0 16px;margin-top:12px}summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:700}summary::before{content:"＋";margin-right:8px}details[open] summary::before{content:"－"}
+table{border-collapse:collapse;width:100%;margin-bottom:12px}th,td{text-align:left;padding:7px 10px 7px 0;border-top:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--dim)}td:last-child,th:last-child{text-align:right;white-space:nowrap;padding-right:0}tr.drop td{color:var(--drop);font-weight:700}tr.ho td{color:var(--dim)}
+@media(max-width:860px){.grid{display:flex;flex-direction:column;align-items:stretch;gap:12px}main{padding:12px 12px 28px}.view{order:1}.ctl{order:2}svg text{font-size:26px}.mid b{font-size:40px}.mid span{font-size:14px;line-height:1.35}.stage{padding:4px}.mid button{margin-top:4px;padding:6px 12px}}
+</style></head><body><main>
+<p id="backl" hidden><a href="../index.html#u06/notes" style="display:inline-flex;min-height:44px;align-items:center">回單元 6</a></p>
+<h1>接力模擬器：棒子掉在哪裡，一圈就多幾天</h1>
+<p class="dim">示範模型的假設數字，教學示意，非院方實際流程。天數都是工作天，由固定公式計算。</p>
+<div class="grid"><div class="ctl">
+  <fieldset><legend>哪裡掉棒？</legend><div id="cks"></div></fieldset>
+  <label class="sl" for="delay">每次交接多拖幾天 <b id="dv"></b></label><input id="delay" type="range" min="0" max="5" step="1" value="0">
+  <label class="sl" for="speed">每一段工作加快 <b id="sv"></b></label><input id="speed" type="range" min="0" max="30" step="10" value="0">
+  <div class="pre"><button type="button" data-p="clean">交接順利</button><button type="button" data-p="drop">三處都掉棒</button><button type="button" data-p="rush">三處掉棒，加快 10%</button></div>
+</div>
+<div class="view">
+  <div class="stage"><svg id="track" viewBox="0 0 800 420" aria-hidden="true"></svg><div class="mid"><span id="mcap">跑完一圈</span><b id="total">33</b><span>個工作天</span><button type="button" class="go" id="run">跑一圈</button></div></div>
+  <p class="say" id="say" role="status"></p>
+  <div class="cmp"><span>交接順利</span><div class="bar" id="b0"></div><b id="n0"></b><span>你的設定</span><div class="bar" id="b1"></div><b id="n1"></b></div>
+  <div class="key"><span style="--k:var(--mint)">工作 <b id="kw"></b></span><span style="--k:var(--ink)">交接 <b id="kh"></b></span><span style="--k:var(--drop)">補件 <b id="kr"></b></span></div>
+</div></div>
+<details id="dt"><summary>逐段明細</summary><table><thead><tr><th scope="col">順序</th><th scope="col">發生什麼事</th><th scope="col">工作天</th></tr></thead><tbody id="tb"></tbody></table></details>
+</main><script>// ============================================================
+//  接力示範模型：職務、6 段、6 次交接、3 種掉棒、一圈天數
+//  全部是虛構的教學示意，不是任何醫院的實際流程。首頁關係圖、筆記表格、模擬器共用這一份。
+//  數字由 labs_src/test_relay.js 逐筆和示範數字的來源程式比對。
+// ============================================================
+(function (root) {
+"use strict";
+const ROLES = {
+  community: { name: "社區專員", abbr: "社區", color: "#0B7A6B", unit: "u02", q: "民眾真正需要什麼？", gist: "在現場聽需求、做衛教、看健康數據，連結醫院、診所、衛生所與長照機構。" },
+  it: { name: "資訊工程師", abbr: "資訊", color: "#1F5FA8", unit: "u03", q: "資料可信嗎？系統撐得住嗎？", gist: "把紀錄整理成看得懂的現況，測試系統、讓不同系統能交換資料，並留意資安。" },
+  secretary: { name: "執行祕書", abbr: "祕書", color: "#6B4E9B", unit: "u04", q: "目標達成了嗎？下一步誰做？", gist: "盯品質與進度，把討論變成決議，讓每件事都有人接。" },
+  procurement: { name: "採購專員", abbr: "採購", color: "#A55400", unit: "u05", q: "買對了嗎？合規嗎？", gist: "向廠商詢價、議價，確認規格、審閱合約，管到貨、驗收，以及用單據結案（核銷）。" }
+};
+const SEGMENTS = [
+  { id: "S1", role: "community", what: "記下現場需求", days: 3, pdca: "P" },
+  { id: "S2", role: "it", what: "整理成看得懂的現況", days: 5, pdca: "P" },
+  { id: "S3", role: "secretary", what: "決定要不要改、誰來做", days: 2, pdca: "P" },
+  { id: "S4", role: "procurement", what: "詢價、簽約、到貨", days: 10, pdca: "D" },
+  { id: "S5", role: "it", what: "安裝與測試", days: 5, pdca: "D" },
+  { id: "S6", role: "community", what: "現場使用並回報", days: 2, pdca: "C" }
+];
+const HANDOFFS = [
+  { id: "H1", from: "community", to: "it", short: "需求與缺漏", item: "需求說明、欄位清單、缺漏筆數（不含姓名電話）" },
+  { id: "H2", from: "it", to: "secretary", short: "現況與做法", item: "現況圖、可行做法、技術規格草案" },
+  { id: "H3", from: "secretary", to: "procurement", short: "決議與規格", item: "決議、核准需求、確認過的技術規格" },
+  { id: "H4", from: "procurement", to: "it", short: "設備與驗收條件", item: "到貨設備、合約的驗收條件" },
+  { id: "H5", from: "it", to: "community", short: "工具與說明", item: "測試通過的工具、操作說明" },
+  { id: "H6", from: "community", to: "secretary", short: "回饋與數字", item: "使用回饋、新一次活動的數字" }
+];
+// H5 的副本：不算一次交接，不影響天數
+const COPY = { id: "H5", copy: true, from: "it", to: "procurement", short: "測試結果", item: "測試結果（H5 同時給一份，讓採購完成驗收紀錄）" };
+const HANDOFF_DAYS = 1;
+const DEFECTS = {
+  missing_field: { at: "H1", days: 4, name: "紀錄缺欄位", fix: "交接前用同一張欄位清單自我檢查。" },
+  unclear_spec: { at: "H3", days: 8, name: "規格沒說清楚", fix: "需求、規格、驗收方式寫在同一張紙上，採購與資訊一起讀過。" },
+  no_acceptance_owner: { at: "H4", days: 5, name: "驗收沒人認", fix: "簽約前就寫好誰測、測什麼、多久內回覆。" }
+};
+const r1 = x => Math.round(x * 10 + 1e-9) / 10;
+// defects：掉棒代號；delay：每次交接多拖幾天（0–5）；speedup：每一段加快的比例
+function lap(defects = [], delay = 0, speedup = 0) {
+  const work = SEGMENTS.reduce((a, s) => a + s.days, 0) * (1 - speedup), handoff = SEGMENTS.length * (HANDOFF_DAYS + delay);
+  const hit = Object.keys(DEFECTS).filter(k => defects.includes(k)), rework = hit.reduce((a, k) => a + DEFECTS[k].days, 0);
+  return { work: r1(work), handoff, rework, total: r1(work + handoff + rework), dropped_at: hit.map(k => DEFECTS[k].at) };
+}
+// 依序展開：段落 → 交接 →（掉棒時）補件
+function steps(defects = [], delay = 0, speedup = 0) {
+  return SEGMENTS.flatMap((s, i) => {
+    const h = HANDOFFS[i], d = Object.keys(DEFECTS).find(k => DEFECTS[k].at === h.id && defects.includes(k));
+    return [{ kind: "work", ...s, days: r1(s.days * (1 - speedup)) }, { kind: "handoff", ...h, days: HANDOFF_DAYS + delay }, ...(d ? [{ kind: "rework", id: h.id, from: h.from, to: h.to, name: DEFECTS[d].name, fix: DEFECTS[d].fix, days: DEFECTS[d].days }] : [])];
+  });
+}
+const api = { ROLES, SEGMENTS, HANDOFFS, COPY, HANDOFF_DAYS, DEFECTS, lap, steps };
+if (typeof module === "object" && module.exports) module.exports = api; else root.RELAY = api;
+})(typeof window === "object" ? window : this);
+</script><script>
+"use strict";
+const R=window.RELAY,$=i=>document.getElementById(i),NOTE="這是示範模型的假設數字，重點是方法。",KS=Object.keys(R.DEFECTS),base=R.lap(),f=x=>String(x);
+if(window.top===window)$("backl").hidden=false;
+$("cks").innerHTML=KS.map(k=>{const d=R.DEFECTS[k];return`<label class="ck"><input type="checkbox" data-d="${k}"><span>${d.name}<small>第 ${d.at.slice(1)} 次交接，來回補件 ${d.days} 天</small></span></label>`}).join("");
+// 跑道：圓角長方形的一圈，每一段的長度和天數成正比；從左下方直線起跑，順時針
+// 手機用比較高的跑道，中間才放得下天數和按鈕
+const small=matchMedia("(max-width: 860px)"),Y=62;let X,W,H,r,PL;
+function geo(){[X,W,H]=small.matches?[160,480,400]:[110,580,296];r=H/2;PL=2*(W-2*r)+2*Math.PI*r;$("track").setAttribute("viewBox",`0 0 800 ${H+124}`)}geo();small.addEventListener("change",()=>{geo();draw()});
+function at(u){let d=((u%1)+1)%1*PL;const s=W-2*r,c=Math.PI*r;if(d<=s)return[X+r+d,Y,0,-1];d-=s;if(d<=c){const a=-Math.PI/2+d/r;return[X+W-r+r*Math.cos(a),Y+r+r*Math.sin(a),Math.cos(a),Math.sin(a)]}d-=c;if(d<=s)return[X+W-r-d,Y+H,0,1];d-=s;const a=Math.PI/2+d/r;return[X+r+r*Math.cos(a),Y+r+r*Math.sin(a),Math.cos(a),Math.sin(a)]}
+const arc=(a,b)=>{const n=Math.max(2,Math.ceil((b-a)*160)),p=[];for(let i=0;i<=n;i++){const z=at(a+(b-a)*i/n);p.push(z[0].toFixed(1)+" "+z[1].toFixed(1))}return"M"+p.join("L")};
+let cur=null,raf=0,tm=0;
+const get=()=>({d:KS.filter(k=>document.querySelector(`[data-d="${k}"]`).checked),y:+$("delay").value,s:+$("speed").value/100});
+function draw(){
+  stop();const o=get(),L=R.lap(o.d,o.y,o.s),st=R.steps(o.d,o.y,o.s);let t=0,g="",top="";
+  for(const x of st){const a=t/L.total,b=(t+x.days)/L.total;x.a=a;x.b=b;t+=x.days;const m=at((a+b)/2);
+    if(x.kind==="work"){const c=R.ROLES[x.role].color;g+=`<path d="${arc(a,b)}" fill="none" stroke="${c}" stroke-width="34"/>`;top+=`<text x="${m[0]+m[2]*38}" y="${m[1]+m[3]*38+6}" text-anchor="${m[2]>.5?"start":m[2]<-.5?"end":"middle"}" fill="${c}">${R.ROLES[x.role].abbr} ${f(x.days)}</text>`}
+    else if(x.kind==="handoff")g+=`<path d="${arc(a,b)}" fill="none" stroke="#12343B" stroke-width="34"/>`;
+    else{g+=`<path d="${arc(a,b)}" fill="none" stroke="#fff" stroke-width="34"/><path d="${arc(a,b)}" fill="none" stroke="#C0392B" stroke-width="34" stroke-dasharray="7 5"/>`;const q=[m[0]-m[2]*40,m[1]-m[3]*40];top+=`<g transform="translate(${q[0]} ${q[1]})"><circle r="17" fill="#C0392B"/><path d="M-6-6 6 6M6-6-6 6" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>`}}
+  const z=at(0);g+=`<path d="M${z[0]} ${z[1]-24}v48" stroke="#fff" stroke-width="5"/>`;
+  $("track").innerHTML=g+top+`<g id="bt"><rect x="-19" y="-8" width="38" height="16" rx="8" fill="#F2994A" stroke="#12343B" stroke-width="3" transform="rotate(-24)"/></g>`;cur={st,L};place(0);
+  $("total").textContent=f(L.total);$("mcap").textContent="跑完一圈";$("dv").textContent=o.y+" 天";$("sv").textContent=Math.round(o.s*100)+"%";$("delay").setAttribute("aria-valuetext",o.y+" 天");$("speed").setAttribute("aria-valuetext",Math.round(o.s*100)+"%");
+  const M=Math.max(L.total,base.total),seg=l=>["work","handoff","rework"].map((k,i)=>`<i class="${"whr"[i]}" style="width:${l[k]/M*100}%"></i>`).join("");
+  $("b0").innerHTML=seg(base);$("b1").innerHTML=seg(L);$("n0").textContent=f(base.total)+" 天";$("n1").textContent=f(L.total)+" 天";$("kw").textContent=f(L.work)+" 天";$("kh").textContent=L.handoff+" 天";$("kr").textContent=L.rework+" 天";
+  const m=[],loss=[];
+  if(L.dropped_at.length){m.push(`棒子掉在第 ${L.dropped_at.map(h=>h.slice(1)).join("、")} 次交接，補件多花 ${L.rework} 天。`)}
+  else m.push("三處都沒有掉棒。");
+  if(o.y)m.push(`每次交接多拖 ${o.y} 天，一圈就多 ${o.y*6} 天。`);
+  if(o.s){const sv=Math.round((base.work-L.work)*10)/10;m.push(`每段加快 ${Math.round(o.s*100)}%，只省下 ${f(sv)} 天${L.rework?`；三處都不掉棒的話，可以省 ${L.rework} 天`.replace("三處都",o.d.length===3?"三處都":"這幾處"):""}。`)}
+  if(o.d.length===1&&!o.s)m.push("救法："+R.DEFECTS[o.d[0]].fix);
+  m.push(NOTE);$("say").textContent=m.join("");$("say").className="say"+(L.rework?" bad":"");
+  $("tb").innerHTML=st.map(x=>x.kind==="work"?`<tr><td>第 ${x.id.slice(1)} 段</td><td><b style="color:${R.ROLES[x.role].color}">${R.ROLES[x.role].name}</b>：${x.what}</td><td>${f(x.days)}</td></tr>`:x.kind==="handoff"?`<tr class="ho"><td>第 ${x.id.slice(1)} 次交接</td><td>交給${R.ROLES[x.to].name}：${x.item}</td><td>${x.days}</td></tr>`:`<tr class="drop"><td>掉棒</td><td>${x.name}。救法：${x.fix}</td><td>${x.days}</td></tr>`).join("")+`<tr><td><b>合計</b></td><td></td><td><b>${f(L.total)}</b></td></tr>`;
+  document.querySelectorAll("[data-p]").forEach(b=>{const p=PRE[b.dataset.p];b.setAttribute("aria-pressed",String(p[0].length===o.d.length&&!o.y&&Math.abs(p[1]-o.s)<1e-9))});
+  window.__lap=L}
+const place=u=>{const z=at(u);$("bt").setAttribute("transform",`translate(${z[0]} ${z[1]})`)};
+function stop(){cancelAnimationFrame(raf);clearTimeout(tm);raf=tm=0;$("mcap").style.color="";$("run").textContent="跑一圈"}
+function run(){
+  if(raf||tm){stop();draw();return}const {st,L}=cur,D=Math.min(9000,L.total*140),t0=performance.now();$("run").textContent="停止";
+  const cap=x=>{$("mcap").textContent=x.kind==="work"?R.ROLES[x.role].name:x.kind==="handoff"?"交接中":"掉棒，補件中";$("mcap").style.color=x.kind==="rework"?"#C0392B":""};
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){let i=0;const go=()=>{if(i===st.length){stop();draw();return}const x=st[i++];cap(x);place(x.b);$("total").textContent=f(Math.round(x.b*L.total*10)/10);tm=setTimeout(go,900)};go();return} // 減少動態：不滑動，逐段切換
+  const tick=t=>{const u=Math.min(1,Math.max(0,(t-t0)/D)),x=st.find(s=>u<s.b)||st[st.length-1];place(u===1?0:u);$("total").textContent=f(u===1?L.total:Math.floor(u*L.total));
+    if(u<1){cap(x);raf=requestAnimationFrame(tick)}else{stop();$("mcap").textContent="跑完一圈"}};raf=requestAnimationFrame(tick)}
+const PRE={clean:[[],0],drop:[KS,0],rush:[KS,.1]};
+function set(p){document.querySelectorAll("[data-d]").forEach(c=>c.checked=PRE[p][0].includes(c.dataset.d));$("delay").value=0;$("speed").value=PRE[p][1]*100;draw()}
+document.querySelector(".ctl").addEventListener("input",draw);document.querySelector(".pre").addEventListener("click",e=>{const p=e.target.dataset.p;if(p)set(p)});$("run").addEventListener("click",run);
+set("drop");
+</script></body></html>
