@@ -28,7 +28,7 @@ const HANDOFFS = [
   { id: "H6", from: "community", to: "secretary", short: "回饋與數字", item: "使用回饋、新一次活動的數字" }
 ];
 // H5 的副本：不算一次交接，不影響天數
-const COPY = { id: "H5", copy: true, from: "it", to: "procurement", short: "測試結果", item: "測試結果（H5 同時給一份，讓採購完成驗收紀錄）" };
+const COPY = { id: "H5", copy: true, from: "it", to: "procurement", short: "測試結果", item: "測試結果（第 5 次交接時同時給一份，讓採購專員完成驗收紀錄）" };
 const HANDOFF_DAYS = 1;
 const DEFECTS = {
   missing_field: { at: "H1", days: 4, name: "紀錄缺欄位", fix: "交接前用同一張欄位清單自我檢查。" },
